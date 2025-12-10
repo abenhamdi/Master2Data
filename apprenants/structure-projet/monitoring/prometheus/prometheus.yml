@@ -1,0 +1,75 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'iot-pipeline'
+    environment: 'dev'
+
+# Alertmanager configuration (optionnel)
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+          # - alertmanager:9093
+
+# Load rules once and periodically evaluate them
+rule_files:
+  - "alerts.yml"
+
+# Scrape configurations
+scrape_configs:
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Flink JobManager metrics
+  - job_name: 'flink-jobmanager'
+    static_configs:
+      - targets: ['flink-jobmanager:9249']
+    metrics_path: '/metrics'
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+        replacement: 'flink-jobmanager'
+
+  # Flink TaskManager metrics
+  - job_name: 'flink-taskmanager'
+    static_configs:
+      - targets: ['flink-taskmanager:9249']
+    metrics_path: '/metrics'
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+        replacement: 'flink-taskmanager'
+
+  # Kafka JMX Exporter (si configuré)
+  - job_name: 'kafka'
+    static_configs:
+      - targets: ['kafka:9093']
+    metrics_path: '/metrics'
+
+  # TimescaleDB Postgres Exporter (optionnel)
+  - job_name: 'timescaledb'
+    static_configs:
+      - targets: ['timescaledb:9187']
+    metrics_path: '/metrics'
+
+  # Redis Exporter (optionnel)
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis:9121']
+    metrics_path: '/metrics'
+
+  # Producer custom metrics
+  - job_name: 'iot-producer'
+    static_configs:
+      - targets: ['iot-producer:8000']
+    metrics_path: '/metrics'
+
+  # Consumer custom metrics
+  - job_name: 'iot-consumer'
+    static_configs:
+      - targets: ['iot-consumer:8000']
+    metrics_path: '/metrics'
+

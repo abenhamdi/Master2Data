@@ -1,0 +1,199 @@
+{
+  "type": "record",
+  "name": "IoTEnrichedEvent",
+  "namespace": "com.smartcity.iot",
+  "doc": "Schéma Avro pour les événements enrichis après traitement Flink",
+  "fields": [
+    {
+      "name": "event_id",
+      "type": "string",
+      "doc": "UUID unique de l'événement enrichi"
+    },
+    {
+      "name": "raw_event",
+      "type": "com.smartcity.iot.IoTRawEvent",
+      "doc": "Événement brut d'origine"
+    },
+    {
+      "name": "processing_timestamp",
+      "type": "long",
+      "logicalType": "timestamp-millis",
+      "doc": "Timestamp du traitement par Flink"
+    },
+    {
+      "name": "window_start",
+      "type": "long",
+      "logicalType": "timestamp-millis",
+      "doc": "Début de la fenêtre de traitement"
+    },
+    {
+      "name": "window_end",
+      "type": "long",
+      "logicalType": "timestamp-millis",
+      "doc": "Fin de la fenêtre de traitement"
+    },
+    {
+      "name": "anomaly_detection",
+      "type": {
+        "type": "record",
+        "name": "AnomalyDetection",
+        "fields": [
+          {
+            "name": "is_anomaly",
+            "type": "boolean",
+            "doc": "Indique si une anomalie a été détectée"
+          },
+          {
+            "name": "anomaly_type",
+            "type": ["null", {
+              "type": "enum",
+              "name": "AnomalyType",
+              "symbols": [
+                "value_out_of_range",
+                "sensor_inactive",
+                "battery_low",
+                "statistical_outlier",
+                "data_quality_issue"
+              ]
+            }],
+            "default": null,
+            "doc": "Type d'anomalie détectée"
+          },
+          {
+            "name": "anomaly_score",
+            "type": "double",
+            "doc": "Score d'anomalie (Z-score ou autre métrique)"
+          },
+          {
+            "name": "confidence",
+            "type": "double",
+            "doc": "Niveau de confiance de la détection (0-1)"
+          }
+        ]
+      },
+      "doc": "Résultats de la détection d'anomalies"
+    },
+    {
+      "name": "aggregated_metrics",
+      "type": {
+        "type": "record",
+        "name": "AggregatedMetrics",
+        "fields": [
+          {
+            "name": "count",
+            "type": "long",
+            "doc": "Nombre d'événements dans la fenêtre"
+          },
+          {
+            "name": "min_value",
+            "type": ["null", "double"],
+            "default": null,
+            "doc": "Valeur minimale observée"
+          },
+          {
+            "name": "max_value",
+            "type": ["null", "double"],
+            "default": null,
+            "doc": "Valeur maximale observée"
+          },
+          {
+            "name": "avg_value",
+            "type": ["null", "double"],
+            "default": null,
+            "doc": "Valeur moyenne"
+          },
+          {
+            "name": "stddev",
+            "type": ["null", "double"],
+            "default": null,
+            "doc": "Écart-type"
+          }
+        ]
+      },
+      "doc": "Métriques agrégées sur la fenêtre temporelle"
+    },
+    {
+      "name": "llm_enrichment",
+      "type": ["null", {
+        "type": "record",
+        "name": "LLMEnrichment",
+        "fields": [
+          {
+            "name": "recommendation",
+            "type": "string",
+            "doc": "Recommandation générée par Mistral AI"
+          },
+          {
+            "name": "model_used",
+            "type": "string",
+            "doc": "Modèle LLM utilisé (ex: mistral-large-latest)"
+          },
+          {
+            "name": "tokens_consumed",
+            "type": "int",
+            "doc": "Nombre de tokens consommés"
+          },
+          {
+            "name": "latency_ms",
+            "type": "long",
+            "doc": "Latence de l'appel API en millisecondes"
+          },
+          {
+            "name": "cache_hit",
+            "type": "boolean",
+            "doc": "Indique si la réponse provient du cache Redis"
+          }
+        ]
+      }],
+      "default": null,
+      "doc": "Enrichissement via LLM (uniquement pour événements anormaux)"
+    },
+    {
+      "name": "alert_level",
+      "type": {
+        "type": "enum",
+        "name": "AlertLevel",
+        "symbols": ["none", "info", "warning", "critical"]
+      },
+      "default": "none",
+      "doc": "Niveau d'alerte assigné"
+    },
+    {
+      "name": "correlation_id",
+      "type": "string",
+      "doc": "ID de corrélation pour le tracing distribué"
+    },
+    {
+      "name": "processing_metadata",
+      "type": {
+        "type": "record",
+        "name": "ProcessingMetadata",
+        "fields": [
+          {
+            "name": "flink_job_id",
+            "type": "string",
+            "doc": "ID du job Flink ayant traité l'événement"
+          },
+          {
+            "name": "flink_subtask_index",
+            "type": "int",
+            "doc": "Index de la subtask Flink"
+          },
+          {
+            "name": "processing_time_ms",
+            "type": "long",
+            "doc": "Temps de traitement total en ms"
+          },
+          {
+            "name": "retry_count",
+            "type": "int",
+            "default": 0,
+            "doc": "Nombre de tentatives de traitement"
+          }
+        ]
+      },
+      "doc": "Métadonnées de traitement"
+    }
+  ]
+}
+

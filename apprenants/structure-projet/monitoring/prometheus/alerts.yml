@@ -1,0 +1,139 @@
+groups:
+  - name: pipeline_health
+    interval: 30s
+    rules:
+      # Alerte si le lag Kafka dépasse 10000 messages
+      - alert: KafkaHighLag
+        expr: kafka_consumer_lag > 10000
+        for: 2m
+        labels:
+          severity: warning
+          component: kafka
+        annotations:
+          summary: "Kafka consumer lag élevé"
+          description: "Le consumer group {{ $labels.group }} a un lag de {{ $value }} messages sur le topic {{ $labels.topic }}"
+
+      # Alerte si la latence p99 dépasse 2 secondes
+      - alert: HighLatency
+        expr: histogram_quantile(0.99, rate(flink_taskmanager_job_latency_bucket[5m])) > 2000
+        for: 5m
+        labels:
+          severity: critical
+          component: flink
+        annotations:
+          summary: "Latence élevée détectée"
+          description: "La latence p99 est de {{ $value }}ms (seuil: 2000ms)"
+
+      # Alerte si le taux d'erreur dépasse 5%
+      - alert: HighErrorRate
+        expr: rate(flink_taskmanager_job_numRecordsFailed[5m]) / rate(flink_taskmanager_job_numRecordsIn[5m]) > 0.05
+        for: 3m
+        labels:
+          severity: critical
+          component: flink
+        annotations:
+          summary: "Taux d'erreur élevé"
+          description: "Le job Flink a un taux d'erreur de {{ $value | humanizePercentage }}"
+
+      # Alerte si Flink est down
+      - alert: FlinkJobManagerDown
+        expr: up{job="flink-jobmanager"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          component: flink
+        annotations:
+          summary: "Flink JobManager indisponible"
+          description: "Le JobManager Flink ne répond plus depuis 1 minute"
+
+      # Alerte si le checkpoint Flink échoue
+      - alert: FlinkCheckpointFailed
+        expr: increase(flink_jobmanager_job_numberOfFailedCheckpoints[10m]) > 3
+        for: 5m
+        labels:
+          severity: warning
+          component: flink
+        annotations:
+          summary: "Échecs de checkpoints Flink"
+          description: "Le job {{ $labels.job_name }} a eu {{ $value }} échecs de checkpoint en 10 minutes"
+
+      # Alerte si le coût API Mistral dépasse le budget
+      - alert: MistralAPIBudgetExceeded
+        expr: sum(increase(mistral_api_cost_eur[1h])) > 20
+        for: 5m
+        labels:
+          severity: warning
+          component: llm
+        annotations:
+          summary: "Budget API Mistral dépassé"
+          description: "Coût API Mistral: {{ $value }}€ en 1h (budget: 20€/h)"
+
+      # Alerte si le taux de cache hit Redis est faible
+      - alert: LowCacheHitRate
+        expr: rate(redis_cache_hits[5m]) / (rate(redis_cache_hits[5m]) + rate(redis_cache_misses[5m])) < 0.5
+        for: 10m
+        labels:
+          severity: warning
+          component: redis
+        annotations:
+          summary: "Taux de cache hit faible"
+          description: "Le taux de cache hit Redis est de {{ $value | humanizePercentage }} (attendu: >50%)"
+
+      # Alerte si le throughput est trop faible
+      - alert: LowThroughput
+        expr: rate(kafka_producer_records_sent[5m]) < 400
+        for: 5m
+        labels:
+          severity: warning
+          component: producer
+        annotations:
+          summary: "Throughput faible"
+          description: "Le producer génère seulement {{ $value }} events/sec (attendu: >500)"
+
+      # Alerte si la mémoire Flink est élevée
+      - alert: FlinkHighMemoryUsage
+        expr: (flink_taskmanager_Status_JVM_Memory_Heap_Used / flink_taskmanager_Status_JVM_Memory_Heap_Max) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+          component: flink
+        annotations:
+          summary: "Utilisation mémoire Flink élevée"
+          description: "TaskManager utilise {{ $value | humanizePercentage }} de heap (seuil: 85%)"
+
+      # Alerte si TimescaleDB est lent
+      - alert: TimescaleDBSlowQueries
+        expr: rate(pg_stat_statements_mean_exec_time[5m]) > 1000
+        for: 5m
+        labels:
+          severity: warning
+          component: database
+        annotations:
+          summary: "Requêtes TimescaleDB lentes"
+          description: "Temps d'exécution moyen: {{ $value }}ms (seuil: 1000ms)"
+
+  - name: business_kpis
+    interval: 1m
+    rules:
+      # Alerte si trop d'alertes critiques sont générées
+      - alert: HighCriticalAlertRate
+        expr: rate(iot_alerts_total{level="critical"}[5m]) > 10
+        for: 5m
+        labels:
+          severity: warning
+          component: business
+        annotations:
+          summary: "Taux d'alertes critiques élevé"
+          description: "{{ $value }} alertes critiques/sec générées (seuil: 10/sec)"
+
+      # Alerte si trop de capteurs sont inactifs
+      - alert: HighInactiveSensorRate
+        expr: (iot_sensors_inactive / iot_sensors_total) > 0.1
+        for: 10m
+        labels:
+          severity: warning
+          component: business
+        annotations:
+          summary: "Taux de capteurs inactifs élevé"
+          description: "{{ $value | humanizePercentage }} des capteurs sont inactifs (seuil: 10%)"
+

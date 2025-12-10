@@ -1,0 +1,145 @@
+{
+  "type": "record",
+  "name": "IoTRawEvent",
+  "namespace": "com.smartcity.iot",
+  "doc": "Schéma Avro pour les événements bruts des capteurs IoT",
+  "fields": [
+    {
+      "name": "sensor_id",
+      "type": "string",
+      "doc": "Identifiant unique du capteur (ex: AIR_QUAL_001)"
+    },
+    {
+      "name": "timestamp",
+      "type": "long",
+      "logicalType": "timestamp-millis",
+      "doc": "Timestamp de la mesure en millisecondes depuis epoch"
+    },
+    {
+      "name": "sensor_type",
+      "type": {
+        "type": "enum",
+        "name": "SensorType",
+        "symbols": [
+          "air_quality",
+          "traffic",
+          "energy",
+          "waste",
+          "noise",
+          "water",
+          "temperature"
+        ]
+      },
+      "doc": "Type de capteur"
+    },
+    {
+      "name": "location",
+      "type": {
+        "type": "record",
+        "name": "Location",
+        "fields": [
+          {
+            "name": "latitude",
+            "type": "double",
+            "doc": "Latitude GPS"
+          },
+          {
+            "name": "longitude",
+            "type": "double",
+            "doc": "Longitude GPS"
+          },
+          {
+            "name": "district",
+            "type": "string",
+            "doc": "Quartier de Montpellier (ex: Antigone, Port Marianne)"
+          }
+        ]
+      },
+      "doc": "Localisation géographique du capteur"
+    },
+    {
+      "name": "measurements",
+      "type": {
+        "type": "record",
+        "name": "Measurements",
+        "fields": [
+          {
+            "name": "pm25",
+            "type": ["null", "double"],
+            "default": null,
+            "doc": "Particules fines PM2.5 en µg/m³"
+          },
+          {
+            "name": "pm10",
+            "type": ["null", "double"],
+            "default": null,
+            "doc": "Particules PM10 en µg/m³"
+          },
+          {
+            "name": "no2",
+            "type": ["null", "double"],
+            "default": null,
+            "doc": "Dioxyde d'azote en µg/m³"
+          },
+          {
+            "name": "temperature",
+            "type": ["null", "double"],
+            "default": null,
+            "doc": "Température en °C"
+          },
+          {
+            "name": "humidity",
+            "type": ["null", "double"],
+            "default": null,
+            "doc": "Humidité relative en %"
+          },
+          {
+            "name": "noise_level",
+            "type": ["null", "double"],
+            "default": null,
+            "doc": "Niveau sonore en dB"
+          },
+          {
+            "name": "vehicle_count",
+            "type": ["null", "int"],
+            "default": null,
+            "doc": "Nombre de véhicules détectés"
+          },
+          {
+            "name": "energy_consumption",
+            "type": ["null", "double"],
+            "default": null,
+            "doc": "Consommation énergétique en kWh"
+          }
+        ]
+      },
+      "doc": "Mesures du capteur (champs optionnels selon le type)"
+    },
+    {
+      "name": "status",
+      "type": {
+        "type": "enum",
+        "name": "SensorStatus",
+        "symbols": ["active", "inactive", "maintenance", "error"]
+      },
+      "default": "active",
+      "doc": "Statut opérationnel du capteur"
+    },
+    {
+      "name": "battery_level",
+      "type": ["null", "int"],
+      "default": null,
+      "doc": "Niveau de batterie en % (si applicable)"
+    },
+    {
+      "name": "metadata",
+      "type": {
+        "type": "map",
+        "values": "string"
+      },
+      "default": {},
+      "doc": "Métadonnées additionnelles (firmware version, etc.)"
+    }
+  ]
+}
+

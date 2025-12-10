@@ -1,0 +1,99 @@
+# ==================== SECRETS ====================
+.env
+*.key
+*.pem
+secrets/
+
+# ==================== DATA ====================
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+*.csv
+*.parquet
+*.avro
+
+# ==================== LOGS ====================
+logs/
+*.log
+
+# ==================== PYTHON ====================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+venv/
+env/
+ENV/
+.venv
+
+# ==================== JAVA ====================
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.iml
+.idea/
+.classpath
+.project
+.settings/
+bin/
+
+# ==================== DOCKER ====================
+.docker/
+
+# ==================== IDE ====================
+.vscode/
+.DS_Store
+*.swp
+*.swo
+*~
+
+# ==================== MONITORING ====================
+prometheus-data/
+grafana-data/
+
+# ==================== FLINK ====================
+flink-checkpoints/
+flink-savepoints/
+
+# ==================== TESTS ====================
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+.hypothesis/
+
+# ==================== NOTEBOOKS ====================
+.ipynb_checkpoints
+*.ipynb
+
+# ==================== TERRAFORM ====================
+.terraform/
+*.tfstate
+*.tfstate.backup
+.terraform.lock.hcl
+

@@ -1,0 +1,3 @@
+# Ce fichier permet de tracker le répertoire data/raw/ dans Git
+# Les fichiers CSV du dataset Kaggle seront placés ici (mais ignorés par .gitignore)
+

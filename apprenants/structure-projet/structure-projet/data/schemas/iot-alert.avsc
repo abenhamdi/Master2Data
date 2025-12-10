@@ -1,0 +1,114 @@
+{
+  "type": "record",
+  "name": "IoTAlert",
+  "namespace": "com.smartcity.iot",
+  "doc": "Schéma Avro pour les alertes critiques",
+  "fields": [
+    {
+      "name": "alert_id",
+      "type": "string",
+      "doc": "UUID unique de l'alerte"
+    },
+    {
+      "name": "timestamp",
+      "type": "long",
+      "logicalType": "timestamp-millis",
+      "doc": "Timestamp de génération de l'alerte"
+    },
+    {
+      "name": "sensor_id",
+      "type": "string",
+      "doc": "ID du capteur concerné"
+    },
+    {
+      "name": "sensor_type",
+      "type": "string",
+      "doc": "Type de capteur"
+    },
+    {
+      "name": "location",
+      "type": {
+        "type": "record",
+        "name": "AlertLocation",
+        "fields": [
+          {"name": "latitude", "type": "double"},
+          {"name": "longitude", "type": "double"},
+          {"name": "district", "type": "string"}
+        ]
+      },
+      "doc": "Localisation de l'alerte"
+    },
+    {
+      "name": "alert_level",
+      "type": {
+        "type": "enum",
+        "name": "AlertLevel",
+        "symbols": ["warning", "critical"]
+      },
+      "doc": "Niveau de criticité"
+    },
+    {
+      "name": "alert_type",
+      "type": {
+        "type": "enum",
+        "name": "AlertType",
+        "symbols": [
+          "air_quality_exceeded",
+          "sensor_inactive",
+          "battery_low",
+          "data_anomaly",
+          "maintenance_required"
+        ]
+      },
+      "doc": "Type d'alerte"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "doc": "Description détaillée de l'alerte"
+    },
+    {
+      "name": "recommendation",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Recommandation d'action (générée par LLM)"
+    },
+    {
+      "name": "threshold_value",
+      "type": ["null", "double"],
+      "default": null,
+      "doc": "Valeur du seuil dépassé"
+    },
+    {
+      "name": "actual_value",
+      "type": ["null", "double"],
+      "default": null,
+      "doc": "Valeur réelle mesurée"
+    },
+    {
+      "name": "correlation_id",
+      "type": "string",
+      "doc": "ID de corrélation avec l'événement enrichi"
+    },
+    {
+      "name": "acknowledged",
+      "type": "boolean",
+      "default": false,
+      "doc": "Indique si l'alerte a été acquittée"
+    },
+    {
+      "name": "acknowledged_by",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Utilisateur ayant acquitté l'alerte"
+    },
+    {
+      "name": "acknowledged_at",
+      "type": ["null", "long"],
+      "default": null,
+      "logicalType": "timestamp-millis",
+      "doc": "Timestamp d'acquittement"
+    }
+  ]
+}
+
