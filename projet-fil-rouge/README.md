@@ -407,7 +407,7 @@ healthstream-icu-monitor/
 1. **Consulter la documentation officielle** des outils
 2. **Vérifier les logs** (kubectl logs, docker logs)
 3. **Utiliser les runbooks** (docs/runbooks/)
-4. **Demander de l'aide au formateur**
+
 
 ### Commandes de Debug Utiles
 
@@ -545,12 +545,4 @@ Avant la présentation finale, vérifiez que :
 
 ---
 
-## 📞 Contact
 
-**Formateur** : [Votre Nom]  
-**Email** : [votre.email@ynov.com]  
-**Slack** : #healthstream-project
-
----
-
-**Bon courage et bon hackathon ! 🚀**
